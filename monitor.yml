@@ -1,0 +1,46 @@
+name: Trackr internship alerts
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      test_email:
+        description: Send a test email before checking listings
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: trackr-monitor
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+      TRACKR_SEASON: ${{ vars.TRACKR_SEASON || '2027' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify configuration
+        run: |
+          test -n "$GMAIL_ADDRESS" || { echo 'Missing GMAIL_ADDRESS secret'; exit 1; }
+          test -n "$GMAIL_APP_PASSWORD" || { echo 'Missing GMAIL_APP_PASSWORD secret'; exit 1; }
+      - name: Test email
+        if: ${{ inputs.test_email == true }}
+        run: python monitor.py --test-email
+      - name: Check internships
+        run: python monitor.py
+      - name: Save alert history
+        run: |
+          git config user.name 'Trackr Monitor'
+          git config user.email 'trackr-monitor@users.noreply.github.com'
+          git add state.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update internship alert history'
+          git push
