@@ -2,6 +2,7 @@
   "version": 1,
   "seen": {
     "UK/Finance/2027/summer-internships": [
+      "08bgg66ol7",
       "0nkx8pshp7",
       "0raizvznqa",
       "0y83pljr03",
@@ -14,6 +15,7 @@
       "36jiyb6sx2",
       "3dspc3tigg",
       "3gdseub1z9",
+      "3qmn725nd4",
       "40kcyd07g9",
       "4am31chlk8",
       "4gf2ipqarh",
@@ -36,8 +38,10 @@
       "apyw38vww4",
       "arqa3vd0rc",
       "avxxt2c2c1",
+      "b155i8we5e",
       "b5izv0o14h",
       "bnq8sc9w6e",
+      "br88k83y8c",
       "byxw8zga6c",
       "c0sc7rbux1",
       "c6b4ad5916",
@@ -58,7 +62,9 @@
       "fiopvw973y",
       "ft3m2hxomj",
       "ftem3o41zb",
+      "fts0nn1xtu",
       "h09z175evi",
+      "h50v5gyhho",
       "hddgjldx6b",
       "i6vyr5sh3x",
       "i9me7pn62l",
@@ -90,6 +96,7 @@
       "n9uq59ov0s",
       "nges4j2ss5",
       "nhgwemeg2i",
+      "njh66pwkvk",
       "nt4r2yrqtu",
       "nwsjlkokf1",
       "nx5tp91e0i",
@@ -107,6 +114,7 @@
       "ptdp3w0lho",
       "pxq146w78t",
       "q1kycus4zg",
+      "qf1fmy9uio",
       "qkcvypi1yz",
       "qlvk04173j",
       "qy3az3ysxe",
@@ -163,7 +171,9 @@
       "zzvg0o6nid"
     ],
     "UK/Tech/2027/summer-internships": [
+      "055vp26wcd",
       "0gopq6a9kx",
+      "1p8thp0dhe",
       "1sfmysgly0",
       "3ie5vdu36x",
       "4yyfddm9ux",
@@ -237,6 +247,7 @@
       "op4yxn3ves",
       "opdyj72fo7",
       "ot9fn8ilmy",
+      "otm1vvt381",
       "ovz9c0vgx3",
       "oylf9068jb",
       "p3f1encxvp",
@@ -258,6 +269,7 @@
       "t4367rs50l",
       "tlib0nhq9e",
       "tn8qin57pd",
+      "tuz7jb7al5",
       "tvf49iqe15",
       "u3rrus2wp8",
       "udlo9e02zq",
@@ -281,5 +293,5 @@
       "zss9mf7rcm"
     ]
   },
-  "last_success_utc": "2026-12-01T14:29:33.695851+00:00"
+  "last_success_utc": "2026-12-01T17:08:24.156086+00:00"
 }
