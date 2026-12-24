@@ -1,67 +1,30 @@
-# Trackr UK internship email monitor
+# Trackr UK Internship Monitor
 
-Checks the UK Finance and UK Tech **summer internship** feeds hourly on GitHub
-Actions. No paid AI API or Python packages are needed. Defaults to the 2027 season.
+A Python script that checks Trackr’s UK Finance and UK Tech summer internship listings every hour and emails me when applications open.
 
-## Activate hosting
+I built this while applying for summer internships across both sectors. I wanted to keep up with new opportunities without repeatedly checking two tables or keeping a separate calendar of opening dates.
 
-1. Create a **private GitHub repository**. Upload the **contents of this folder**
-   to its root, including `.github/workflows/monitor.yml`. Do not upload the parent
-   House Price Predictor folder. Git command-line upload preserves hidden folders.
-2. In Google Account settings, enable 2-Step Verification and create a dedicated
-   [app password](https://myaccount.google.com/apppasswords).
-   Use that password, not your normal Google password. Some managed/secured
-   accounts do not offer app passwords; see
-   [Google's guidance](https://support.google.com/accounts/answer/185833).
-3. In the repository, go to **Settings → Secrets and variables → Actions**.
-   Add repository secrets:
-   - `GMAIL_ADDRESS`: the Gmail address sending your alerts.
-   - `GMAIL_APP_PASSWORD`: the app password.
-   - `ALERT_EMAIL`: optional destination; defaults to the sending address.
-   Never paste these credentials into chat or commit them to the repository.
-4. Under **Actions → Trackr internship alerts → Run workflow**, select the test
-   email option and run it. Check your inbox/spam and confirm the run turns green.
-   This also creates the baseline. Existing openings are remembered without an
-   initial flood of alerts. Subsequent checks email newly open listings.
-5. Scheduled runs happen at minute 17 each hour, even with your PC off. The workflow
-   must be on the default branch. GitHub schedules are best effort and may be delayed.
-   Enable GitHub Actions failure notifications in your GitHub notification settings.
+## What triggers an alert?
 
-The workflow commits `state.json` back to the repository. Allow GitHub Actions
-write access if organization or branch rules block it. Keep this file: deleting
-it resets the baseline. The repository contains your alert history; keep it private.
+A role can appear on Trackr weeks before applications open. If the monitor only looked for new listings, it would miss the day that role actually opened.
 
-## Behaviour and limitations
+For example, if a company lists an internship on 10 September with an opening date of 1 October, the monitor waits until the first successful check on or after 1 October to send an alert, provided applications are still open. A role added while applications are already open also triggers an alert.
 
-- Uses the same public `/programmes` feed and date rules as Trackr's tables:
-  opening date on/before today and no closing date before today. Dates use UTC.
-- Detects both newly added open listings and existing future listings becoming open.
-  Missing opening dates are treated as not open, matching Trackr.
-- Records IDs per sector and season; a role already alerted does not alert again
-  if it disappears and reappears or reopens with the same ID. Separate Trackr IDs
-  are separate listings, even if the job titles match.
-- Matches Trackr's UK categories; some entries may describe overseas locations
-  available to UK applicants. Check each listing's details before applying.
-- Failed fetches or emails leave history unchanged and fail the workflow. The next
-  successful run retries. There is a small duplicate-email risk if SMTP accepts
-  delivery but saving/pushing history fails. A failed history push needs attention.
-- Trackr may change its public feed. This is not an official integration, and
-  access has only been verified against the current public endpoint.
-- Set repository Actions variable `TRACKR_SEASON` to the next season when Trackr
-  rolls over. A new season starts a fresh baseline. No automatic rollover.
-- A scheduled check can miss a listing that opens and closes between checks.
+## How it works
 
-## Local verification
+1. **Fetch the listings.** GitHub Actions runs `monitor.py` hourly, even when my computer is off. The script reads both sectors from Trackr’s public `/programmes` feed.
+2. **Check the dates.** A role counts as open if its opening date is today or earlier and its closing date is today, later or unspecified. The script uses UTC and skips roles with no opening date.
+3. **Compare listing IDs.** On the first run, the monitor records everything already open without emailing a backlog. On later runs, it checks each open role against the IDs saved for that sector and season.
+4. **Send the alert.** The script emails new openings through Gmail using SMTP. The workflow then commits the updated history to `state.json` so the next run knows which roles it has already seen.
 
-```powershell
-cd trackr-monitor
-python -m unittest -v
-python monitor.py --dry-run
-```
+The project uses only the Python standard library. Keeping the history in a small JSON file means it can run without a separate database.
 
-Preview fetches both live feeds and prints counts without sending or saving.
-For local email runs, supply the same three named environment variables and run
-`python monitor.py`; `python monitor.py --test-email` tests delivery alone.
+## Reliability and limitations
 
-To stop hosted monitoring, disable the workflow in GitHub Actions. Revoke the
-dedicated app password in your Google Account if you no longer need it.
+- If a fetch or email fails, the history stays unchanged so the next run can retry. If an email succeeds but the history fails to save, the alert may be repeated.
+- A role that reopens under the same Trackr ID won’t trigger another alert that season. A new ID counts as a separate listing.
+- Scheduled checks can be delayed, and a role that opens and closes between checks can be missed.
+- This is an unofficial integration. It depends on Trackr’s public feed and uses Trackr’s UK categories, which can include overseas roles.
+
+The default season is **2027**. Changing `TRACKR_SEASON` starts a fresh history for the new season.
+
